@@ -5,18 +5,41 @@
 SET search_path TO limielle;
 
 -- ---------------------------------------------------------------------
--- [PEL] Pelanggan baru: kode_referral otomatis + royalty card otomatis
+-- [PEL] Pelanggan baru: royalty card otomatis
+-- [REF-01] Kode referral BARU diberikan setelah invoice pertama pelanggan
+--          Lunas (dibuat oleh fn_invoice_lunas), bukan saat pelanggan dibuat.
+--   Trigger ini menjaga:
+--   - pelanggan baru belum boleh punya kode referral
+--   - kode referral hanya boleh diisi jika pelanggan sudah punya invoice Lunas
+--   - kode referral yang sudah diberikan tidak dapat diubah
+--   - pengajak (id_pengajak) harus sudah punya kode referral
 -- ---------------------------------------------------------------------
 CREATE FUNCTION fn_pelanggan_kode_referral() RETURNS trigger AS $$
 BEGIN
-    IF NEW.kode_referral IS NULL THEN
-        NEW.kode_referral := 'LIM' || lpad(NEW.id_pelanggan::text, 4, '0');
+    IF TG_OP = 'INSERT' AND NEW.kode_referral IS NOT NULL THEN
+        RAISE EXCEPTION 'Pelanggan baru belum mendapat kode referral; kode diberikan setelah transaksi pertama lunas';
+    END IF;
+
+    IF TG_OP = 'UPDATE' AND NEW.kode_referral IS DISTINCT FROM OLD.kode_referral THEN
+        IF OLD.kode_referral IS NOT NULL THEN
+            RAISE EXCEPTION 'Kode referral % tidak dapat diubah', OLD.kode_referral;
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM invoice WHERE id_pelanggan = NEW.id_pelanggan AND status = 'Lunas') THEN
+            RAISE EXCEPTION 'Pelanggan % belum punya transaksi lunas, belum bisa mendapat kode referral', NEW.id_pelanggan;
+        END IF;
+    END IF;
+
+    IF NEW.id_pengajak IS NOT NULL
+       AND (TG_OP = 'INSERT' OR NEW.id_pengajak IS DISTINCT FROM OLD.id_pengajak)
+       AND (SELECT kode_referral FROM pelanggan WHERE id_pelanggan = NEW.id_pengajak) IS NULL THEN
+        RAISE EXCEPTION 'Pelanggan % belum punya kode referral (belum pernah transaksi lunas), sehingga belum bisa mengajak teman',
+            NEW.id_pengajak;
     END IF;
     RETURN NEW;
 END $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trg_pelanggan_kode_referral
-BEFORE INSERT ON pelanggan
+BEFORE INSERT OR UPDATE ON pelanggan
 FOR EACH ROW EXECUTE FUNCTION fn_pelanggan_kode_referral();
 
 CREATE FUNCTION fn_pelanggan_buat_kartu() RETURNS trigger AS $$
@@ -359,16 +382,32 @@ FOR EACH ROW EXECUTE FUNCTION fn_pembayaran_ubah();
 --   2. jika pelanggan diajak orang lain dan total_tagihan > Rp100.000,
 --      pengajak mendapat 1 voucher 10% (paling banyak 1 voucher per invoice)
 --      yang berlaku 1 tahun sejak tanggal transaksi pemicu [VOU-04]
+--   3. [REF-01] jika pelanggan belum punya kode referral (ini invoice Lunas
+--      pertamanya), pelanggan mendapat kode referral LIMxxxx
+--   4. [LOY-03] jika kunjungan mencapai ke-2, ke-6, atau ke-10, pelanggan
+--      mendapat 1 voucher 10% (LOY-<no_invoice>) yang berlaku 1 tahun dan
+--      dipakai pada kunjungan berikutnya
 -- [LOY-05] Setelah kunjungan ke-10 kunjungan tetap dihitung, tetapi tidak
---          ada penghargaan lagi (penghargaan dibaca dari jumlah_kunjungan)
+--          ada penghargaan lagi (lihat v_royalty_card)
 -- ---------------------------------------------------------------------
 CREATE FUNCTION fn_invoice_lunas() RETURNS trigger AS $$
 DECLARE
-    v_pengajak INTEGER;
+    v_pengajak  INTEGER;
+    v_kunjungan INTEGER;
 BEGIN
     IF NEW.status = 'Lunas' AND OLD.status <> 'Lunas' THEN
         UPDATE royalty_card SET jumlah_kunjungan = jumlah_kunjungan + 1
-        WHERE id_pelanggan = NEW.id_pelanggan;
+        WHERE id_pelanggan = NEW.id_pelanggan
+        RETURNING jumlah_kunjungan INTO v_kunjungan;
+
+        -- no_invoice_pemicu dibiarkan kosong: kolom itu khusus voucher referral (UNIQUE)
+        IF v_kunjungan IN (2, 6, 10) THEN
+            INSERT INTO voucher (kode_voucher, id_pelanggan, nilai_potongan, berlaku_sampai)
+            VALUES ('LOY-' || NEW.no_invoice, NEW.id_pelanggan, 10, (NEW.tanggal + interval '1 year')::date);
+        END IF;
+
+        UPDATE pelanggan SET kode_referral = 'LIM' || lpad(id_pelanggan::text, 4, '0')
+        WHERE id_pelanggan = NEW.id_pelanggan AND kode_referral IS NULL;
 
         SELECT id_pengajak INTO v_pengajak FROM pelanggan WHERE id_pelanggan = NEW.id_pelanggan;
         IF v_pengajak IS NOT NULL AND NEW.total_tagihan > 100000 THEN

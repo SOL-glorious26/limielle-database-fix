@@ -73,6 +73,8 @@ Semua objek dibuat di schema `limielle`. Hasilnya di pgAdmin: **Tables (13)**, *
 - Booking yang *Selesai* otomatis menghasilkan invoice dengan harga kesepakatan.
 - Invoice otomatis *Lunas* saat total pembayaran sama dengan tagihan; pembayaran tidak boleh melebihi tagihan.
 - Invoice lunas menambah kunjungan royalty card dan memberi voucher 10% kepada pengajak (transaksi > Rp100.000).
+- Kode referral baru diberikan setelah transaksi pertama pelanggan lunas, dan tidak dapat diubah.
+- Kunjungan ke-2, ke-6, dan ke-10 memberi voucher 10% untuk kunjungan berikutnya.
 - Data booking, invoice, dan pembayaran tidak boleh dihapus; pembatalan lewat status.
 
 Teknologi: PostgreSQL 18, pgAdmin 4, draw.io.
