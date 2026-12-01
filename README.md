@@ -18,7 +18,7 @@ Basis data PostgreSQL untuk **Limielle**, usaha jasa nail art milik Ci Dessy. Ba
 | 2. ERD | 13 entitas, notasi Crow's Foot (draw.io) | ✅ Selesai |
 | 3. Tabel | 13 tabel beserta primary key, foreign key, dan constraint | ✅ Selesai |
 | 4. Trigger | 18 trigger (15 trigger function) dan 5 function pendukung | ✅ Selesai |
-| 5. View | Tampilan laporan dan daftar slot kosong | ⏳ Berikutnya |
+| 5. View | 11 view: slot kosong, jadwal booking, ringkasan invoice, laporan, cek integritas | ✅ Selesai |
 | 6. Data dummy | Data contoh untuk mencoba alur | ⏳ Berikutnya |
 | 7. Pengujian | Uji setiap business rule | ⏳ Berikutnya |
 
@@ -28,6 +28,7 @@ Basis data PostgreSQL untuk **Limielle**, usaha jasa nail art milik Ci Dessy. Ba
 ├── database/
 │   ├── 01_skema.sql             13 tabel, PK, FK, constraint
 │   ├── 02_fungsi_trigger.sql    18 trigger + 5 function pendukung
+│   ├── 03_view.sql              11 view untuk laporan dan slot kosong
 │   └── gambar/                  tangkapan layar pgAdmin
 ├── Materi/
 │   ├── Company Profile/         link website Limielle
@@ -51,7 +52,7 @@ Basis data PostgreSQL untuk **Limielle**, usaha jasa nail art milik Ci Dessy. Ba
 
 1. Buat database baru bernama `limielle`.
 2. Buka **Query Tool** pada database `limielle`.
-3. Buka dan jalankan (F5) `database/01_skema.sql`, lalu `database/02_fungsi_trigger.sql`.
+3. Buka dan jalankan (F5) `database/01_skema.sql`, lalu `database/02_fungsi_trigger.sql`, lalu `database/03_view.sql`.
 
 **Lewat psql**
 
@@ -60,9 +61,10 @@ psql -U postgres -c "CREATE DATABASE limielle;"
 cd database
 psql -U postgres -d limielle -f 01_skema.sql
 psql -U postgres -d limielle -f 02_fungsi_trigger.sql
+psql -U postgres -d limielle -f 03_view.sql
 ```
 
-Semua objek dibuat di schema `limielle`. Hasilnya di pgAdmin: **Tables (13)**, **Trigger Functions (15)**, dan **Functions (5)**. Ada 18 trigger tetapi hanya 15 trigger function karena `fn_larang_hapus()` dipakai bersama oleh 4 trigger larangan hapus. Trigger-nya dapat dilihat di setiap tabel → *Triggers*.
+Semua objek dibuat di schema `limielle`. Hasilnya di pgAdmin: **Tables (13)**, **Views (11)**, **Trigger Functions (15)**, dan **Functions (5)**. Ada 18 trigger tetapi hanya 15 trigger function karena `fn_larang_hapus()` dipakai bersama oleh 4 trigger larangan hapus. Trigger-nya dapat dilihat di setiap tabel → *Triggers*.
 
 ## Contoh Aturan yang Dijaga Trigger
 
