@@ -14,7 +14,7 @@ Basis data PostgreSQL untuk **Limielle**, usaha jasa nail art milik Ci Dessy. Ba
 
 | Tahap | Isi | Status |
 |---|---|---|
-| 1. Wawancara & business rule | 59 business rule (58 terkonfirmasi, 1 menunggu konfirmasi) | ✅ Selesai |
+| 1. Wawancara & business rule | 61 business rule (semua terkonfirmasi) | ✅ Selesai |
 | 2. ERD | 13 entitas, notasi Crow's Foot (draw.io) | ✅ Selesai |
 | 3. Tabel | 13 tabel beserta primary key, foreign key, dan constraint | ✅ Selesai |
 | 4. Trigger | 18 trigger (15 trigger function) dan 5 function pendukung | ✅ Selesai |
