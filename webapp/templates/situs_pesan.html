@@ -1,0 +1,59 @@
+{% extends "situs_base.html" %}
+{% block title %}Booking · Limielle{% endblock %}
+{% block content %}
+<section class="wrap page">
+  <h1>Booking</h1>
+  <p class="sub">Langkah 1: pilih layanan dan tanggal. Langkah 2: pilih jam dan isi data diri.</p>
+
+  <form method="get" action="/pesan#jam">
+    <div class="menu pickable">
+      {% for l in layanan %}
+      <label class="menu-item">
+        <div><input type="checkbox" name="layanan" value="{{ l.id_layanan }}" {{ 'checked' if l.id_layanan in ids }}>
+          <b>{{ l.nama_layanan }}</b><small>{{ l.deskripsi or '' }}</small></div>
+        <div class="right"><span class="price">{{ l.harga_acuan | rupiah }}</span><small>± {{ l.durasi_estimasi }} menit</small></div>
+      </label>
+      {% endfor %}
+    </div>
+    <div class="fields mt">
+      <div><label>Tanggal</label>
+        <input type="date" name="tanggal" value="{{ tanggal or '' }}" required
+               {% if batas.dari %}min="{{ batas.dari }}" max="{{ batas.sampai }}"{% endif %}></div>
+      <div><button class="btn">Lihat jam tersedia</button></div>
+    </div>
+  </form>
+
+  {% if tanggal and not dipilih %}
+    <div class="flash err mt">Pilih minimal satu layanan.</div>
+  {% elif dipilih and tanggal %}
+  <div class="card mt" id="jam">
+    <div class="summary">
+      <div><label>Layanan</label>{{ dipilih | map(attribute='nama_layanan') | join(', ') }}</div>
+      <div><label>Tanggal</label>{{ tanggal | hari }}, {{ tanggal | tgl }}</div>
+      <div><label>Durasi</label>± {{ durasi }} menit</div>
+      <div><label>Estimasi harga</label>{{ total | rupiah }}</div>
+    </div>
+
+    {% if jam %}
+    <form method="post" action="/pesan#jam">
+      {% for i in ids %}<input type="hidden" name="layanan" value="{{ i }}">{% endfor %}
+      <input type="hidden" name="tanggal" value="{{ tanggal }}">
+      <label class="mt">Jam mulai</label>
+      <div class="times">
+        {% for j in jam %}<label><input type="radio" name="jam_mulai" value="{{ j.strftime('%H:%M') }}" required><span>{{ j | jam }}</span></label>{% endfor %}
+      </div>
+      <div class="fields mt">
+        <div><label>Nama</label><input name="nama" required maxlength="100"></div>
+        <div><label>No. WhatsApp</label><input name="no_telepon" required placeholder="08xxxxxxxxxx" pattern="[0-9+]{8,20}"></div>
+        <div><label>Kode referral teman (opsional)</label><input name="kode_referral" placeholder="LIM0001"></div>
+      </div>
+      <p class="muted"><small>Sudah pernah booking? Cukup isi nomor yang sama; datamu akan dikenali. Kode referral teman hanya bisa dipakai pelanggan baru, dan hanya kode milik teman yang sudah pernah transaksi lunas.</small></p>
+      <button class="btn gold">Kirim booking</button>
+    </form>
+    {% else %}
+      <p class="muted mt">Tidak ada jam kosong yang cukup untuk ± {{ durasi }} menit pada tanggal ini. Coba tanggal lain.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

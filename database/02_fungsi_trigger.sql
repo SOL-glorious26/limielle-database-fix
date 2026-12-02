@@ -380,8 +380,9 @@ FOR EACH ROW EXECUTE FUNCTION fn_pembayaran_ubah();
 -- [LOY-02, REF-02/03] Saat invoice menjadi Lunas:
 --   1. jumlah_kunjungan royalty card pelanggan bertambah 1
 --   2. jika pelanggan diajak orang lain dan total_tagihan > Rp100.000,
---      pengajak mendapat 1 voucher 10% (paling banyak 1 voucher per invoice)
---      yang berlaku 1 tahun sejak tanggal transaksi pemicu [VOU-04]
+--      pengajak mendapat 1 voucher 10% yang berlaku 1 tahun sejak tanggal
+--      transaksi pemicu [VOU-04]. Hanya SATU KALI per teman yang diajak:
+--      transaksi teman berikutnya tidak menghasilkan voucher lagi [REF-02]
 --   3. [REF-01] jika pelanggan belum punya kode referral (ini invoice Lunas
 --      pertamanya), pelanggan mendapat kode referral LIMxxxx
 --   4. [LOY-03] jika kunjungan mencapai ke-2, ke-6, atau ke-10, pelanggan
@@ -410,7 +411,9 @@ BEGIN
         WHERE id_pelanggan = NEW.id_pelanggan AND kode_referral IS NULL;
 
         SELECT id_pengajak INTO v_pengajak FROM pelanggan WHERE id_pelanggan = NEW.id_pelanggan;
-        IF v_pengajak IS NOT NULL AND NEW.total_tagihan > 100000 THEN
+        IF v_pengajak IS NOT NULL AND NEW.total_tagihan > 100000
+           AND NOT EXISTS (SELECT 1 FROM voucher v JOIN invoice i ON i.no_invoice = v.no_invoice_pemicu
+                           WHERE i.id_pelanggan = NEW.id_pelanggan) THEN
             INSERT INTO voucher (kode_voucher, id_pelanggan, no_invoice_pemicu, nilai_potongan, berlaku_sampai)
             VALUES ('REF-' || NEW.no_invoice, v_pengajak, NEW.no_invoice, 10,
                     (NEW.tanggal + interval '1 year')::date);

@@ -13,3 +13,8 @@ desktop.ini
 # Editor
 .vscode/
 .idea/
+
+# Web app: password database & virtualenv
+webapp/.env
+webapp/.venv/
+__pycache__/

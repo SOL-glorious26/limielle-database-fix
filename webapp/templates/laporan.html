@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Laporan{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Laporan</h1><p class="sub">Semua angka dari invoice Lunas dan pembayaran Diterima.</p></div></div>
+
+<h2>Pendapatan bulanan</h2>
+<table>
+  <thead><tr><th>Bulan</th><th class="num">Invoice lunas</th><th class="num">Booking</th><th class="num">Walk-in</th><th class="num">Kotor</th><th class="num">Potongan voucher</th><th class="num">Bersih</th></tr></thead>
+  <tbody>
+  {% for r in bulanan %}<tr><td>{{ r.bulan }}</td><td class="num">{{ r.jumlah_invoice_lunas }}</td><td class="num">{{ r.dari_booking }}</td><td class="num">{{ r.dari_walkin }}</td><td class="num">{{ r.pendapatan_kotor | rupiah }}</td><td class="num">{{ r.total_potongan_voucher | rupiah }}</td><td class="num">{{ r.pendapatan_bersih | rupiah }}</td></tr>
+  {% else %}<tr><td colspan="7" class="empty">Belum ada invoice lunas.</td></tr>{% endfor %}
+  </tbody>
+</table>
+
+<div class="grid2">
+  <div>
+    <h2>Per metode pembayaran</h2>
+    <table>
+      <thead><tr><th>Metode</th><th class="num">Transaksi</th><th class="num">Total</th></tr></thead>
+      <tbody>
+      {% for r in metode %}<tr><td>{{ r.metode_pembayaran }}</td><td class="num">{{ r.jumlah_transaksi }}</td><td class="num">{{ r.total_diterima | rupiah }}</td></tr>
+      {% else %}<tr><td colspan="3" class="empty">Belum ada pembayaran.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div>
+    <h2>Pemeriksaan integritas</h2>
+    <table>
+      <thead><tr><th>Masalah</th><th>Objek</th><th>Keterangan</th></tr></thead>
+      <tbody>
+      {% for r in integritas %}<tr><td><span class="badge b-rose">{{ r.masalah }}</span></td><td>{{ r.objek }}</td><td>{{ r.keterangan }}</td></tr>
+      {% else %}<tr><td colspan="3" class="empty"><span class="badge b-sage">Semua data konsisten</span></td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<h2>Layanan terlaris</h2>
+<table>
+  <thead><tr><th>Layanan</th><th class="num">Harga acuan</th><th class="num">Terjual</th><th class="num">Total nilai</th></tr></thead>
+  <tbody>
+  {% for r in terlaris %}<tr><td>{{ r.nama_layanan }}</td><td class="num">{{ r.harga_acuan | rupiah }}</td><td class="num">{{ r.jumlah_terjual }}</td><td class="num">{{ r.total_nilai | rupiah }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+
+<div class="grid2">
+  <div>
+    <h2>Royalty card</h2>
+    <table>
+      <thead><tr><th>Pelanggan</th><th class="num">Kunjungan</th><th>Berikutnya</th></tr></thead>
+      <tbody>
+      {% for r in kartu %}<tr class="link" onclick="location='/pelanggan/{{ r.id_pelanggan }}'"><td>{{ r.nama }}</td><td class="num">{{ r.jumlah_kunjungan }}</td>
+        <td>{% if r.penghargaan_berikutnya %}ke-{{ r.penghargaan_berikutnya }} <span class="muted">({{ r.kunjungan_lagi }} lagi)</span>{% else %}<span class="muted">selesai</span>{% endif %}</td></tr>
+      {% else %}<tr><td colspan="3" class="empty">Belum ada pelanggan.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div>
+    <h2>Referral</h2>
+    <table>
+      <thead><tr><th>Pengajak</th><th>Diajak</th><th class="num">Lunas</th><th class="num">Voucher</th></tr></thead>
+      <tbody>
+      {% for r in referral %}<tr><td>{{ r.nama_pengajak }}</td><td>{{ r.nama_diajak }}</td><td class="num">{{ r.invoice_lunas_diajak }}</td><td class="num">{{ r.voucher_dihasilkan }}</td></tr>
+      {% else %}<tr><td colspan="4" class="empty">Belum ada referral.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

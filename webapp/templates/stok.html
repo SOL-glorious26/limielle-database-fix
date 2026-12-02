@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Stok Barang{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Stok Barang</h1><p class="sub">Stok hanya berubah lewat mutasi. Stok tidak bisa minus.</p></div></div>
+
+<div class="grid2">
+  <div class="card">
+    <label>Catat mutasi</label>
+    {% if barang %}
+    <form method="post" action="/stok/mutasi" class="fields">
+      <div><label>Barang</label><select name="id_barang">{% for b in barang %}<option value="{{ b.id_barang }}">{{ b.nama_barang }}</option>{% endfor %}</select></div>
+      <div><label>Jenis</label><select name="jenis"><option>Masuk</option><option>Keluar</option><option>Penyesuaian</option></select></div>
+      <div><label>Jumlah</label><input type="number" name="jumlah" required></div>
+      <div><button class="btn">Simpan</button></div>
+    </form>
+    <p class="muted" style="margin-bottom:0"><small>Penyesuaian boleh negatif (mis. −2 untuk barang rusak).</small></p>
+    {% else %}<p class="muted">Tambahkan barang dulu.</p>{% endif %}
+  </div>
+  <div class="card">
+    <label>Barang baru</label>
+    <form method="post" action="/stok/barang" class="fields">
+      <div><label>Nama barang</label><input name="nama_barang" required maxlength="100"></div>
+      <div><button class="btn ghost">Tambah</button></div>
+    </form>
+  </div>
+</div>
+
+<h2>Stok saat ini</h2>
+<table>
+  <thead><tr><th>Barang</th><th class="num">Stok</th><th class="num">Hasil mutasi</th><th>Cek</th></tr></thead>
+  <tbody>
+  {% for b in barang %}
+    <tr><td>{{ b.nama_barang }}</td><td class="num">{{ b.jumlah_stok }}</td><td class="num">{{ b.hasil_mutasi }}</td>
+      <td>{% if b.selisih == 0 %}<span class="badge b-sage">Sesuai</span>{% else %}<span class="badge b-rose">Selisih {{ b.selisih }}</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="4" class="empty">Belum ada barang.</td></tr>{% endfor %}
+  </tbody>
+</table>
+
+<h2>Riwayat mutasi</h2>
+<table>
+  <thead><tr><th>Tanggal</th><th>Barang</th><th>Jenis</th><th class="num">Jumlah</th></tr></thead>
+  <tbody>
+  {% for m in mutasi %}<tr><td>{{ m.tanggal | tgl }}</td><td>{{ m.nama_barang }}</td><td>{{ m.jenis }}</td><td class="num">{{ m.jumlah }}</td></tr>
+  {% else %}<tr><td colspan="4" class="empty">Belum ada mutasi.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

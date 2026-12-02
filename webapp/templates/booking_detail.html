@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Booking #{{ b.id_booking }}{% endblock %}
+{% block content %}
+<p class="sub" style="margin:0 0 6px"><a href="/booking" class="muted">← Booking</a></p>
+<div class="head">
+  <div><h1>Booking #{{ b.id_booking }}</h1><p class="sub">{{ badge(b.status) }}</p></div>
+  <div class="actions">
+    {% macro tombol(status, label, cls='') %}
+      <form class="inline" method="post" action="/booking/{{ b.id_booking }}/status"
+            {% if status == 'Dibatalkan' %}onsubmit="return confirm('Batalkan booking ini? Slot jadwal akan dilepas.')"{% endif %}>
+        <input type="hidden" name="status" value="{{ status }}"><button class="btn {{ cls }}">{{ label }}</button></form>
+    {% endmacro %}
+    {% if b.status == 'Menunggu Konfirmasi' %}
+      {{ tombol('Terkonfirmasi', 'Konfirmasi') }}{{ tombol('Dibatalkan', 'Batalkan', 'rose') }}
+    {% elif b.status == 'Terkonfirmasi' %}
+      {{ tombol('Selesai', 'Selesai & buat invoice', 'gold') }}{{ tombol('Tidak Hadir', 'Tidak hadir', 'ghost') }}{{ tombol('Dibatalkan', 'Batalkan', 'rose') }}
+    {% elif no_invoice %}
+      <a class="btn gold" href="/invoice/{{ no_invoice }}">Lihat invoice {{ no_invoice }}</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <dl class="kv">
+      <dt>Pelanggan</dt><dd><a href="/pelanggan/{{ b.id_pelanggan }}">{{ b.nama_pelanggan }}</a><br><small class="muted">{{ b.no_telepon }}</small></dd>
+      <dt>Jadwal</dt><dd>{% if b.tanggal %}{{ b.tanggal | hari }}, {{ b.tanggal | tgl }}<br>{{ b.jam_mulai | jam }}–{{ b.jam_selesai | jam }} <span class="muted">({{ b.jumlah_slot }} slot)</span>{% else %}<span class="muted">Slot sudah dilepas</span>{% endif %}</dd>
+      <dt>Kanal</dt><dd>{{ b.kanal_booking }}</dd>
+      <dt>Dipesan</dt><dd>{{ b.waktu_pemesanan.date() | tgl }}, {{ b.waktu_pemesanan.time() | jam }}</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <dl class="kv">
+      <dt>Total durasi</dt><dd>{{ b.total_durasi_menit }} menit</dd>
+      <dt>Total harga</dt><dd class="big">{{ b.total_harga_kesepakatan | rupiah }}</dd>
+    </dl>
+  </div>
+</div>
+
+<h2>Layanan</h2>
+<table>
+  <thead><tr><th>Layanan</th><th class="num">Durasi</th><th class="num">Harga acuan</th><th class="num">Harga disepakati</th></tr></thead>
+  <tbody>
+  {% for d in detail %}<tr><td>{{ d.nama_layanan }}</td><td class="num">{{ d.durasi_estimasi }} mnt</td><td class="num muted">{{ d.harga_acuan | rupiah }}</td><td class="num">{{ d.harga_kesepakatan | rupiah }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

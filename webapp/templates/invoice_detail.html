@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ inv.no_invoice }}{% endblock %}
+{% block content %}
+<p class="sub" style="margin:0 0 6px"><a href="/invoice" class="muted">← Invoice</a></p>
+<div class="head">
+  <div><h1>{{ inv.no_invoice }}</h1>
+    <p class="sub">{{ badge(inv.status) }} &nbsp; {{ inv.tanggal | tgl }} · <a href="/pelanggan/{{ inv.id_pelanggan }}">{{ inv.nama_pelanggan }}</a> ·
+      {% if inv.id_booking %}<a href="/booking/{{ inv.id_booking }}">Booking #{{ inv.id_booking }}</a>{% else %}Walk-in{% endif %}</p></div>
+  {% if inv.status == 'Belum Lunas' and inv.sudah_dibayar == 0 %}
+  <form method="post" action="/invoice/{{ inv.no_invoice }}/batal" onsubmit="return confirm('Batalkan invoice ini?')"><button class="btn rose">Batalkan invoice</button></form>
+  {% endif %}
+</div>
+
+<table>
+  <thead><tr><th>Layanan</th><th class="num">Harga</th><th class="num">Jumlah</th><th class="num">Subtotal</th></tr></thead>
+  <tbody>
+  {% for d in detail %}<tr><td>{{ d.nama_layanan }}</td><td class="num">{{ d.harga | rupiah }}</td><td class="num">{{ d.jumlah }}</td><td class="num">{{ (d.harga * d.jumlah) | rupiah }}</td></tr>{% endfor %}
+  </tbody>
+  <tfoot>
+    <tr><td colspan="3">Subtotal</td><td class="num">{{ inv.subtotal | rupiah }}</td></tr>
+    {% if inv.kode_voucher %}<tr><td colspan="3">Voucher {{ inv.kode_voucher }}</td><td class="num">− {{ inv.potongan_voucher | rupiah }}</td></tr>{% endif %}
+    <tr><td colspan="3">Total tagihan</td><td class="num">{{ inv.total_tagihan | rupiah }}</td></tr>
+    <tr><td colspan="3">Sudah dibayar</td><td class="num">{{ inv.sudah_dibayar | rupiah }}</td></tr>
+    <tr><td colspan="3">Sisa</td><td class="num">{{ inv.sisa_tagihan | rupiah }}</td></tr>
+  </tfoot>
+</table>
+
+{% if inv.status == 'Belum Lunas' %}
+<div class="grid2 mt">
+  <div class="card">
+    <label>Catat pembayaran</label>
+    <form method="post" action="/invoice/{{ inv.no_invoice }}/bayar" class="fields">
+      <div><label>Jumlah (Rp)</label><input type="number" name="jumlah_bayar" value="{{ inv.sisa_tagihan | int }}" min="1" step="1" required></div>
+      <div><label>Metode</label><select name="metode_pembayaran">{% for m in METODE %}<option>{{ m }}</option>{% endfor %}</select></div>
+      <div><button class="btn gold">Simpan pembayaran</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <label>Voucher</label>
+    {% if inv.kode_voucher %}<p>Voucher <b>{{ inv.kode_voucher }}</b> sudah diterapkan.</p>
+    {% elif voucher %}
+    <form method="post" action="/invoice/{{ inv.no_invoice }}/voucher" class="fields">
+      <div><select name="kode_voucher">{% for v in voucher %}<option value="{{ v.kode_voucher }}">{{ v.kode_voucher }} · {{ v.nilai_potongan | int }}% · s.d. {{ v.berlaku_sampai | tgl }}</option>{% endfor %}</select></div>
+      <div><button class="btn ghost">Terapkan</button></div>
+    </form>
+    {% else %}<p class="muted">Pelanggan tidak punya voucher yang masih berlaku.</p>{% endif %}
+  </div>
+</div>
+{% endif %}
+
+<h2>Pembayaran</h2>
+<table>
+  <thead><tr><th>Waktu</th><th>Metode</th><th class="num">Jumlah</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for p in bayar %}
+    <tr>
+      <td>{{ p.tanggal_bayar.date() | tgl }}, {{ p.tanggal_bayar.time() | jam }}</td><td>{{ p.metode_pembayaran }}</td>
+      <td class="num">{{ p.jumlah_bayar | rupiah }}</td><td>{{ badge(p.status) }}</td>
+      <td class="right">{% if p.status == 'Diterima' and inv.status == 'Belum Lunas' %}
+        <form class="inline" method="post" action="/pembayaran/{{ p.id_pembayaran }}/batal" onsubmit="return confirm('Batalkan pembayaran ini?')">
+          <input type="hidden" name="no_invoice" value="{{ inv.no_invoice }}"><button class="btn rose sm">Batalkan</button></form>{% endif %}</td>
+    </tr>
+  {% else %}<tr><td colspan="5" class="empty">Belum ada pembayaran.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

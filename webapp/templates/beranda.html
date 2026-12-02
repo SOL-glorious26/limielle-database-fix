@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Beranda{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>Selamat datang, Ci Dessy</h1><p class="sub">Ringkasan studio hari ini.</p></div>
+  <div class="actions"><a class="btn gold" href="/booking/baru">+ Booking</a><a class="btn ghost" href="/invoice/walkin">+ Walk-in</a></div>
+</div>
+
+<div class="stats">
+  <div><b>{{ stat.menunggu }}</b><span>Menunggu konfirmasi</span></div>
+  <div><b>{{ stat.slot_kosong }}</b><span>Slot kosong hari ini</span></div>
+  <div><b>{{ (pendapatan.pendapatan_bersih if pendapatan else 0) | rupiah }}</b><span>Pendapatan bulan ini</span></div>
+  <div><b>{{ stat.piutang | rupiah }}</b><span>Belum dibayar</span></div>
+</div>
+
+<h2>Perlu dikonfirmasi</h2>
+<table>
+  <thead><tr><th>#</th><th>Pelanggan</th><th>Jadwal</th><th>Layanan</th><th>Kanal</th><th></th></tr></thead>
+  <tbody>
+  {% for b in menunggu %}
+    <tr>
+      <td><a href="/booking/{{ b.id_booking }}">#{{ b.id_booking }}</a></td>
+      <td>{{ b.nama_pelanggan }}<br><small class="muted">{{ b.no_telepon }}</small></td>
+      <td>{{ b.tanggal | hari }}, {{ b.tanggal | tgl }}<br><small class="muted">{{ b.jam_mulai | jam }}–{{ b.jam_selesai | jam }}</small></td>
+      <td>{{ b.daftar_layanan }}</td>
+      <td>{{ b.kanal_booking }}</td>
+      <td class="right">
+        <form class="inline" method="post" action="/booking/{{ b.id_booking }}/status"><input type="hidden" name="status" value="Terkonfirmasi"><button class="btn sm">Konfirmasi</button></form>
+      </td>
+    </tr>
+  {% else %}<tr><td colspan="6" class="empty">Tidak ada booking yang menunggu.</td></tr>{% endfor %}
+  </tbody>
+</table>
+
+<div class="grid2">
+  <div>
+    <h2>Jadwal hari ini</h2>
+    <table>
+      <thead><tr><th>Jam</th><th>Pelanggan</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for b in hari_ini %}
+        <tr class="link" onclick="location='/booking/{{ b.id_booking }}'"><td>{{ b.jam_mulai | jam }}–{{ b.jam_selesai | jam }}</td><td>{{ b.nama_pelanggan }}<br><small class="muted">{{ b.daftar_layanan }}</small></td><td>{{ badge(b.status) }}</td></tr>
+      {% else %}<tr><td colspan="3" class="empty">Belum ada booking hari ini.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div>
+    <h2>Invoice belum lunas</h2>
+    <table>
+      <thead><tr><th>Invoice</th><th>Pelanggan</th><th class="num">Sisa</th></tr></thead>
+      <tbody>
+      {% for i in belum_lunas %}
+        <tr class="link" onclick="location='/invoice/{{ i.no_invoice }}'"><td>{{ i.no_invoice }}</td><td>{{ i.nama_pelanggan }}</td><td class="num">{{ i.sisa_tagihan | rupiah }}</td></tr>
+      {% else %}<tr><td colspan="3" class="empty">Semua invoice sudah lunas.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

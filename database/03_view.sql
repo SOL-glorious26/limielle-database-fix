@@ -2,6 +2,10 @@
 -- 03_view.sql : tampilan (view) untuk laporan dan daftar slot kosong
 -- Jalankan setelah 01_skema.sql dan 02_fungsi_trigger.sql
 -- Semua view hanya membaca data (SELECT), tidak mengubah tabel apa pun.
+-- Sumber: kode anggota ("Code dari anggota/03_view.sql"), disesuaikan:
+--   - v_slot_kosong     : nama hari dalam bahasa Indonesia
+--   - v_invoice_ringkas : tambah kolom id_pelanggan
+--   - v_voucher_pelanggan : tambah kolom id_pelanggan
 -- =====================================================================
 SET search_path TO limielle;
 

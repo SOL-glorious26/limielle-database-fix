@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Jadwal{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>{{ tanggal | hari }}, {{ tanggal | tgl }}</h1><p class="sub">Time slot 30 menit. Klik slot kosong untuk membuat booking.</p></div>
+  <form class="daynav" method="get">
+    <a class="btn ghost sm" href="/jadwal?tanggal={{ kemarin }}">‹</a>
+    <input type="date" name="tanggal" value="{{ tanggal }}" onchange="this.form.submit()">
+    <a class="btn ghost sm" href="/jadwal?tanggal={{ besok }}">›</a>
+    <a class="btn ghost sm" href="/jadwal">Hari ini</a>
+  </form>
+</div>
+
+{% if slots %}
+<div class="slots">
+  {% for s in slots %}
+    {% if s.id_booking %}
+      <a class="slot taken" href="/booking/{{ s.id_booking }}">
+        <b>{{ s.jam_mulai | jam }}</b><small>{{ s.nama }}</small><small>{{ badge(s.status) }}</small>
+      </a>
+    {% elif s.lewat %}
+      <div class="slot past"><b>{{ s.jam_mulai | jam }}</b><small>kosong</small></div>
+    {% else %}
+      <a class="slot free" href="/booking/baru?tanggal={{ tanggal }}&jam_mulai={{ s.jam_mulai | jam | replace('.', ':') }}">
+        <b>{{ s.jam_mulai | jam }}</b><small class="gold">kosong</small>
+      </a>
+    {% endif %}
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty">Time slot untuk tanggal ini belum dibuat.</div>
+{% endif %}
+
+<h2>Buka jadwal</h2>
+<div class="card">
+  <p class="muted" style="margin-top:0">Membuat slot sesuai jam buka (Senin–Jumat 10.00–20.00, Sabtu–Minggu 10.00–21.00). Slot yang sudah ada dilewati.
+  {% if terakhir %}Jadwal saat ini tersedia sampai <b>{{ terakhir | tgl }}</b>.{% endif %}</p>
+  <form method="post" action="/jadwal/buat" class="fields">
+    <div><label>Dari</label><input type="date" name="dari" value="{{ hari_ini }}" required></div>
+    <div><label>Sampai</label><input type="date" name="sampai" value="{{ sampai }}" required></div>
+    <div><button class="btn">Buat time slot</button></div>
+  </form>
+</div>
+{% endblock %}

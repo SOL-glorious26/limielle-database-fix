@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Voucher{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>Voucher</h1><p class="sub">Voucher 10% terbit otomatis: REF- saat teman yang diajak lunas &gt; Rp100.000, LOY- pada kunjungan ke-2, ke-6, dan ke-10. Berlaku 1 tahun.</p></div>
+  <form method="post" action="/voucher/kedaluwarsa"><button class="btn ghost">Tandai yang kedaluwarsa</button></form>
+</div>
+<table>
+  <thead><tr><th>Kode</th><th>Pemilik</th><th>Potongan</th><th>Terbit</th><th>Berlaku s.d.</th><th>Dari transaksi</th><th>Dipakai di</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for v in rows %}
+    <tr>
+      <td>{{ v.kode_voucher }}</td><td><a href="/pelanggan/{{ v.id_pelanggan }}">{{ v.pemilik }}</a></td><td>{{ v.nilai_potongan | int }}%</td>
+      <td>{{ v.tanggal_terbit | tgl }}</td><td>{{ v.berlaku_sampai | tgl }}</td>
+      <td>{% if v.no_invoice_pemicu %}<a href="/invoice/{{ v.no_invoice_pemicu }}">{{ v.no_invoice_pemicu }}</a><br><small class="muted">{{ v.pelanggan_pemicu }}</small>{% else %}—{% endif %}</td>
+      <td>{% if v.dipakai_di_invoice %}<a href="/invoice/{{ v.dipakai_di_invoice }}">{{ v.dipakai_di_invoice }}</a>{% else %}—{% endif %}</td>
+      <td>{{ badge(v.status_hari_ini) }}</td>
+    </tr>
+  {% else %}<tr><td colspan="8" class="empty">Belum ada voucher.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

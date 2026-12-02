@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} · Limielle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+{% set path = request.url.path %}
+<aside class="side">
+  <a class="brand" href="/admin">LIMIELLE<small>Admin Studio</small></a>
+  <nav>
+    <a href="/admin" class="{{ 'on' if path == '/admin' }}">Beranda</a>
+    <a href="/jadwal" class="{{ 'on' if path.startswith('/jadwal') }}">Jadwal</a>
+    <a href="/booking" class="{{ 'on' if path.startswith('/booking') }}">Booking</a>
+    <a href="/invoice" class="{{ 'on' if path.startswith('/invoice') }}">Invoice</a>
+    <a href="/pelanggan" class="{{ 'on' if path.startswith('/pelanggan') }}">Pelanggan</a>
+    <a href="/voucher" class="{{ 'on' if path.startswith('/voucher') }}">Voucher</a>
+    <hr>
+    <a href="/layanan" class="{{ 'on' if path.startswith('/layanan') }}">Layanan</a>
+    <a href="/stok" class="{{ 'on' if path.startswith('/stok') }}">Stok Barang</a>
+    <a href="/laporan" class="{{ 'on' if path.startswith('/laporan') }}">Laporan</a>
+    <hr>
+    <a href="/" target="_blank">Lihat situs pelanggan ↗</a>
+  </nav>
+</aside>
+<main>
+  {% if request.query_params.get('ok') %}<div class="flash ok">{{ request.query_params.get('ok') }}</div>{% endif %}
+  {% if request.query_params.get('err') %}<div class="flash err">{{ request.query_params.get('err') }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

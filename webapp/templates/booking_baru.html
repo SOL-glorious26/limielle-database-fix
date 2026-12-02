@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Booking baru{% endblock %}
+{% block content %}
+<p class="sub" style="margin:0 0 6px"><a href="/booking" class="muted">← Booking</a></p>
+<div class="head"><div><h1>Booking baru</h1><p class="sub">Jumlah slot dihitung otomatis dari total durasi layanan.</p></div></div>
+
+{% if not pelanggan %}
+<div class="card">Belum ada pelanggan. <a class="gold" href="/pelanggan">Tambah pelanggan</a> dulu.</div>
+{% else %}
+<form method="post" action="/booking">
+  <div class="card fields">
+    <div><label>Pelanggan</label>
+      <select name="id_pelanggan" required>
+        <option value="">— pilih —</option>
+        {% for p in pelanggan %}<option value="{{ p.id_pelanggan }}" {{ 'selected' if p.id_pelanggan == pilih }}>{{ p.nama }} · {{ p.no_telepon }}</option>{% endfor %}
+      </select></div>
+    <div><label>Tanggal</label><input type="date" name="tanggal" value="{{ tanggal }}" required></div>
+    <div><label>Jam mulai</label>
+      <select name="jam_mulai" required>
+        {% for j in JAM %}{% set v = j.strftime('%H:%M') %}<option value="{{ v }}" {{ 'selected' if v == jam_mulai }}>{{ j | jam }}</option>{% endfor %}
+      </select></div>
+    <div><label>Kanal</label>
+      <select name="kanal_booking"><option>Online</option><option>WhatsApp</option></select></div>
+  </div>
+
+  <h2>Layanan</h2>
+  {% set with_qty = false %}{% include "_layanan_pick.html" %}
+  <div class="actions mt"><button class="btn">Buat booking</button><a class="btn ghost" href="/jadwal?tanggal={{ tanggal }}">Lihat slot kosong</a></div>
+</form>
+{% endif %}
+{% endblock %}

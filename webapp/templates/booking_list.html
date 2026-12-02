@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Booking{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>Booking</h1><p class="sub">Tanpa DP: booking baru menunggu konfirmasi Ci Dessy.</p></div>
+  <a class="btn gold" href="/booking/baru">+ Booking</a>
+</div>
+
+<div class="actions" style="margin-bottom:18px">
+  <a class="btn sm {{ 'ghost' if status }}" href="/booking">Semua</a>
+  {% for s in STATUS_BOOKING %}<a class="btn sm {{ 'ghost' if status != s }}" href="/booking?status={{ s }}">{{ s }}</a>{% endfor %}
+</div>
+
+<table>
+  <thead><tr><th>#</th><th>Pelanggan</th><th>Jadwal</th><th>Layanan</th><th class="num">Harga</th><th>Kanal</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for b in rows %}
+    <tr class="link" onclick="location='/booking/{{ b.id_booking }}'">
+      <td>#{{ b.id_booking }}</td>
+      <td>{{ b.nama_pelanggan }}</td>
+      <td>{% if b.tanggal %}{{ b.tanggal | tgl }}<br><small class="muted">{{ b.jam_mulai | jam }}–{{ b.jam_selesai | jam }}</small>{% else %}<span class="muted">slot dilepas</span>{% endif %}</td>
+      <td>{{ b.daftar_layanan }}</td>
+      <td class="num">{{ b.total_harga_kesepakatan | rupiah }}</td>
+      <td>{{ b.kanal_booking }}</td>
+      <td>{{ badge(b.status) }}</td>
+    </tr>
+  {% else %}<tr><td colspan="7" class="empty">Tidak ada booking.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Invoice{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>Invoice</h1><p class="sub">Invoice booking dibuat otomatis saat booking Selesai. Walk-in dibuat manual.</p></div>
+  <a class="btn gold" href="/invoice/walkin">+ Invoice walk-in</a>
+</div>
+
+<div class="actions" style="margin-bottom:18px">
+  <a class="btn sm {{ 'ghost' if status }}" href="/invoice">Semua</a>
+  {% for s in ['Belum Lunas', 'Lunas', 'Dibatalkan'] %}<a class="btn sm {{ 'ghost' if status != s }}" href="/invoice?status={{ s }}">{{ s }}</a>{% endfor %}
+</div>
+
+<table>
+  <thead><tr><th>Invoice</th><th>Tanggal</th><th>Pelanggan</th><th>Asal</th><th class="num">Tagihan</th><th class="num">Dibayar</th><th class="num">Sisa</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for i in rows %}
+    <tr class="link" onclick="location='/invoice/{{ i.no_invoice }}'">
+      <td>{{ i.no_invoice }}</td><td>{{ i.tanggal | tgl }}</td><td>{{ i.nama_pelanggan }}</td>
+      <td>{{ i.asal }}{% if i.id_booking %} #{{ i.id_booking }}{% endif %}</td>
+      <td class="num">{{ i.total_tagihan | rupiah }}</td><td class="num">{{ i.sudah_dibayar | rupiah }}</td>
+      <td class="num">{{ i.sisa_tagihan | rupiah }}</td><td>{{ badge(i.status) }}</td>
+    </tr>
+  {% else %}<tr><td colspan="8" class="empty">Tidak ada invoice.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

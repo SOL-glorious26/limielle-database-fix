@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Layanan{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Layanan &amp; Harga</h1><p class="sub">Harga acuan dari pricelist. Harga akhir disepakati per booking.</p></div></div>
+
+<details class="card">
+  <summary>+ Layanan baru</summary>
+  <form method="post" action="/layanan" class="fields">
+    <div><label>Nama layanan</label><input name="nama_layanan" required maxlength="100"></div>
+    <div><label>Harga acuan (Rp)</label><input type="number" name="harga_acuan" min="0" step="500" required></div>
+    <div><label>Durasi (menit)</label><input type="number" name="durasi_estimasi" min="1" required></div>
+    <div class="wide"><label>Deskripsi</label><input name="deskripsi"></div>
+    <div><button class="btn">Simpan</button></div>
+  </form>
+</details>
+
+<table class="mt">
+  <thead><tr><th>Layanan</th><th>Deskripsi</th><th>Harga acuan</th><th>Durasi (mnt)</th><th></th></tr></thead>
+  <tbody>
+  {% for l in rows %}
+    {% set fid = 'f' ~ l.id_layanan %}
+    <tr>
+      <td><input form="{{ fid }}" name="nama_layanan" value="{{ l.nama_layanan }}" required></td>
+      <td><input form="{{ fid }}" name="deskripsi" value="{{ l.deskripsi or '' }}"></td>
+      <td><input form="{{ fid }}" type="number" name="harga_acuan" value="{{ l.harga_acuan | int }}" min="0" step="500" required style="width:120px"></td>
+      <td><input form="{{ fid }}" type="number" name="durasi_estimasi" value="{{ l.durasi_estimasi }}" min="1" required style="width:80px"></td>
+      <td class="right"><form id="{{ fid }}" method="post" action="/layanan"><input type="hidden" name="id_layanan" value="{{ l.id_layanan }}"><button class="btn ghost sm">Simpan</button></form></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

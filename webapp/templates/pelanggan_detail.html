@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ p.nama }}{% endblock %}
+{% block content %}
+<p class="sub" style="margin:0 0 6px"><a href="/pelanggan" class="muted">← Pelanggan</a></p>
+<div class="head">
+  <div><h1>{{ p.nama }}</h1><p class="sub">{{ p.no_telepon }} · {% if p.kode_referral %}kode referral <span class="gold">{{ p.kode_referral }}</span>{% else %}kode referral diberikan setelah transaksi pertama lunas{% endif %}</p></div>
+  <div class="actions">
+    <a class="btn gold" href="/booking/baru?id_pelanggan={{ p.id_pelanggan }}">+ Booking</a>
+    <a class="btn ghost" href="/invoice/walkin?id_pelanggan={{ p.id_pelanggan }}">+ Walk-in</a>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <label>Royalty card</label>
+    <div class="big">{{ kartu.jumlah_kunjungan }} <small class="muted" style="font-size:15px">kunjungan</small></div>
+    <p class="muted" style="margin:6px 0 0">
+    {% if kartu.penghargaan_berikutnya %}{{ kartu.kunjungan_lagi }} kunjungan lagi menuju voucher 10% (kunjungan ke-{{ kartu.penghargaan_berikutnya }}).
+    {% else %}Semua penghargaan (ke-2, ke-6, ke-10) sudah tercapai. Kunjungan tetap dicatat.{% endif %}
+    </p>
+    {% if kartu.jumlah_kunjungan in [2, 6, 10] %}<p><span class="badge b-gold">Voucher 10% kunjungan ke-{{ kartu.jumlah_kunjungan }} sudah terbit</span></p>{% endif %}
+  </div>
+  <div class="card">
+    <form method="post" action="/pelanggan/{{ p.id_pelanggan }}" class="fields">
+      <div><label>Nama</label><input name="nama" value="{{ p.nama }}" required></div>
+      <div><label>No. telepon</label><input name="no_telepon" value="{{ p.no_telepon }}" required></div>
+      <div class="wide">
+        <label>Diajak oleh</label>
+        {% if p.id_pengajak %}<a href="/pelanggan/{{ p.id_pengajak }}">{{ p.nama_pengajak }}</a> <span class="muted">({{ p.kode_pengajak }}, tidak dapat diubah)</span>
+        {% else %}<input name="kode_referral" placeholder="Isi kode referral jika diajak teman">{% endif %}
+      </div>
+      <div><button class="btn ghost">Simpan perubahan</button></div>
+    </form>
+  </div>
+</div>
+
+<h2>Booking</h2>
+<table>
+  <thead><tr><th>#</th><th>Jadwal</th><th>Layanan</th><th class="num">Harga</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for b in booking %}
+    <tr class="link" onclick="location='/booking/{{ b.id_booking }}'"><td>#{{ b.id_booking }}</td><td>{% if b.tanggal %}{{ b.tanggal | tgl }}, {{ b.jam_mulai | jam }}{% else %}<span class="muted">slot dilepas</span>{% endif %}</td><td>{{ b.daftar_layanan }}</td><td class="num">{{ b.total_harga_kesepakatan | rupiah }}</td><td>{{ badge(b.status) }}</td></tr>
+  {% else %}<tr><td colspan="5" class="empty">Belum ada booking.</td></tr>{% endfor %}
+  </tbody>
+</table>
+
+<h2>Invoice</h2>
+<table>
+  <thead><tr><th>Invoice</th><th>Tanggal</th><th>Asal</th><th class="num">Tagihan</th><th class="num">Sisa</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for i in invoice %}
+    <tr class="link" onclick="location='/invoice/{{ i.no_invoice }}'"><td>{{ i.no_invoice }}</td><td>{{ i.tanggal | tgl }}</td><td>{{ i.asal }}</td><td class="num">{{ i.total_tagihan | rupiah }}</td><td class="num">{{ i.sisa_tagihan | rupiah }}</td><td>{{ badge(i.status) }}</td></tr>
+  {% else %}<tr><td colspan="6" class="empty">Belum ada invoice.</td></tr>{% endfor %}
+  </tbody>
+</table>
+
+<div class="grid2">
+  <div>
+    <h2>Voucher</h2>
+    <table>
+      <thead><tr><th>Kode</th><th>Potongan</th><th>Berlaku s.d.</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for v in voucher %}<tr><td>{{ v.kode_voucher }}</td><td>{{ v.nilai_potongan | int }}%</td><td>{{ v.berlaku_sampai | tgl }}</td><td>{{ badge(v.status_hari_ini) }}</td></tr>
+      {% else %}<tr><td colspan="4" class="empty">Belum punya voucher.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div>
+    <h2>Teman yang diajak</h2>
+    <table>
+      <thead><tr><th>Nama</th><th class="num">Invoice lunas</th><th class="num">Voucher</th></tr></thead>
+      <tbody>
+      {% for t in teman %}<tr class="link" onclick="location='/pelanggan/{{ t.id_diajak }}'"><td>{{ t.nama_diajak }}</td><td class="num">{{ t.invoice_lunas_diajak }}</td><td class="num">{{ t.voucher_dihasilkan }}</td></tr>
+      {% else %}<tr><td colspan="3" class="empty">Belum mengajak teman.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

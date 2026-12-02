@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Invoice walk-in{% endblock %}
+{% block content %}
+<p class="sub" style="margin:0 0 6px"><a href="/invoice" class="muted">← Invoice</a></p>
+<div class="head"><div><h1>Invoice walk-in</h1><p class="sub">Pelanggan datang langsung tanpa booking.</p></div></div>
+
+{% if not pelanggan %}
+<div class="card">Belum ada pelanggan. <a class="gold" href="/pelanggan">Tambah pelanggan</a> dulu.</div>
+{% else %}
+<form method="post" action="/invoice/walkin">
+  <div class="card fields">
+    <div><label>Pelanggan</label>
+      <select name="id_pelanggan" required>
+        <option value="">— pilih —</option>
+        {% for p in pelanggan %}<option value="{{ p.id_pelanggan }}" {{ 'selected' if p.id_pelanggan == pilih }}>{{ p.nama }} · {{ p.no_telepon }}</option>{% endfor %}
+      </select></div>
+    <div><label>Tanggal</label><input type="date" name="tanggal" value="{{ hari_ini }}" required></div>
+  </div>
+  <h2>Layanan</h2>
+  {% set with_qty = true %}{% include "_layanan_pick.html" %}
+  <div class="actions mt"><button class="btn">Buat invoice</button></div>
+</form>
+{% endif %}
+{% endblock %}

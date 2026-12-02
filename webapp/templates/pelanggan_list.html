@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Pelanggan{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>Pelanggan</h1><p class="sub">Royalty card dibuat otomatis. Kode referral diberikan otomatis setelah transaksi pertama lunas.</p></div>
+  <form class="daynav" method="get"><input name="cari" value="{{ cari }}" placeholder="Cari nama, telepon, kode"><button class="btn ghost">Cari</button></form>
+</div>
+
+<details class="card" {{ 'open' if not rows and not cari }}>
+  <summary>+ Pelanggan baru</summary>
+  <form method="post" action="/pelanggan" class="fields">
+    <div><label>Nama</label><input name="nama" required maxlength="100"></div>
+    <div><label>No. telepon</label><input name="no_telepon" required placeholder="08xxxxxxxxxx"></div>
+    <div><label>Kode referral teman (opsional)</label><input name="kode_referral" placeholder="LIM0001"></div>
+    <div><button class="btn">Simpan</button></div>
+  </form>
+</details>
+
+<table class="mt">
+  <thead><tr><th>Nama</th><th>Telepon</th><th>Kode referral</th><th>Diajak oleh</th><th class="num">Kunjungan</th></tr></thead>
+  <tbody>
+  {% for p in rows %}
+    <tr class="link" onclick="location='/pelanggan/{{ p.id_pelanggan }}'">
+      <td>{{ p.nama }}</td><td>{{ p.no_telepon }}</td><td class="gold">{{ p.kode_referral or '—' }}</td>
+      <td>{{ p.nama_pengajak or '—' }}</td><td class="num">{{ p.jumlah_kunjungan }}</td>
+    </tr>
+  {% else %}<tr><td colspan="5" class="empty">Belum ada pelanggan.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

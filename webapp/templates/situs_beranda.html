@@ -1,0 +1,49 @@
+{% extends "situs_base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Manicure · Pedicure · Nail Art</p>
+    <h1>Kuku cantik,<br>dirawat dengan teliti.</h1>
+    <p class="lead">Satu nail artist, satu pelanggan di satu waktu. Pilih layanan, pilih jam yang kosong, dan Ci Dessy akan mengonfirmasi booking-mu lewat WhatsApp. Tanpa DP.</p>
+    <div class="actions"><a class="btn gold" href="/pesan">Booking sekarang</a><a class="btn ghost" href="/cek">Cek booking saya</a></div>
+  </div>
+</section>
+
+<section class="wrap band">
+  <div class="three">
+    <div><h3>Jam buka</h3><p>Senin–Jumat 10.00–20.00<br>Sabtu–Minggu 10.00–21.00</p></div>
+    <div><h3>Tanpa DP</h3><p>Booking langsung masuk, lalu dikonfirmasi Ci Dessy. Batal? Slot otomatis terbuka lagi.</p></div>
+    <div><h3>Bayar di studio</h3><p>Tunai, transfer bank, QRIS, atau e-wallet. Boleh dibayar lebih dari sekali.</p></div>
+  </div>
+</section>
+
+<section class="wrap" id="layanan">
+  <h2 class="section">Layanan &amp; harga</h2>
+  <p class="sub">Harga mulai dari; harga akhir disepakati di studio sesuai desain.</p>
+  <div class="menu">
+    {% for l in layanan %}
+    <div class="menu-item">
+      <div><b>{{ l.nama_layanan }}</b><small>{{ l.deskripsi or '' }}</small></div>
+      <div class="right"><span class="price">{{ l.harga_acuan | rupiah }}</span><small>± {{ l.durasi_estimasi }} menit</small></div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="actions mt"><a class="btn" href="/pesan">Pilih layanan &amp; jadwal</a></div>
+</section>
+
+<section class="wrap" id="royalty">
+  <h2 class="section">Royalty card &amp; referral</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Royalty card</h3>
+      <p>Setiap kunjungan yang sudah lunas tercatat otomatis. Pada kunjungan ke-2, ke-6, dan ke-10 kamu mendapat voucher potongan 10% untuk kunjungan berikutnya.</p>
+      <div class="dots">{% for i in range(1, 11) %}<span class="{{ 'gift' if i in [2, 6, 10] }}">{{ i }}</span>{% endfor %}</div>
+    </div>
+    <div class="card">
+      <h3>Ajak teman</h3>
+      <p>Setelah transaksi pertamamu lunas, kamu mendapat kode referral (contoh <span class="gold">LIM0001</span>). Teman yang booking memakai kodemu dan bertransaksi lebih dari Rp100.000 memberimu <b>voucher 10%</b>, berlaku 1 tahun.</p>
+      <p class="muted">Lihat kode referral-mu di <a href="/cek">Cek Booking</a>.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

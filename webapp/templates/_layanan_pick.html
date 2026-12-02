@@ -1,0 +1,17 @@
+{# daftar layanan dengan centang + harga (+ jumlah jika with_qty) #}
+<table class="pick">
+  <thead><tr><th></th><th>Layanan</th><th class="num">Durasi</th><th class="num">Harga acuan</th><th>Harga</th>{% if with_qty %}<th>Jumlah</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for l in layanan %}
+    <tr>
+      <td><input type="checkbox" name="layanan" value="{{ l.id_layanan }}" id="l{{ l.id_layanan }}"></td>
+      <td><label for="l{{ l.id_layanan }}" class="plain">{{ l.nama_layanan }}</label>
+          <small class="muted">{{ l.deskripsi or '' }}</small></td>
+      <td class="num">{{ l.durasi_estimasi }} mnt</td>
+      <td class="num">{{ l.harga_acuan | rupiah }}</td>
+      <td><input type="number" name="harga_{{ l.id_layanan }}" value="{{ l.harga_acuan | int }}" min="0" step="500"></td>
+      {% if with_qty %}<td><input class="qty" type="number" name="jumlah_{{ l.id_layanan }}" value="1" min="1"></td>{% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
