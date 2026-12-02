@@ -120,6 +120,12 @@ def aksi(back, fn):
     return go(url or back, ok=ok)
 
 
+def ubah(c, sql, args, apa):
+    """UPDATE satu baris; tolak jika barisnya tidak ada (UPDATE 0 baris tidak memicu error di database)."""
+    if not c.execute(sql, args).rowcount:
+        raise ValueError(f"{apa} tidak ditemukan.")
+
+
 def page(request, name, **ctx):
     return tpl.TemplateResponse(request, name, ctx)
 
@@ -308,8 +314,8 @@ async def pelanggan_ubah(request: Request, id: int):
     f = await request.form()
 
     def fn(c):
-        c.execute("UPDATE pelanggan SET nama = %s, no_telepon = %s WHERE id_pelanggan = %s",
-                  (f["nama"].strip(), f["no_telepon"].strip(), id))
+        ubah(c, "UPDATE pelanggan SET nama = %s, no_telepon = %s WHERE id_pelanggan = %s",
+             (f["nama"].strip(), f["no_telepon"].strip(), id), "Pelanggan")
         if f.get("kode_referral"):
             c.execute("UPDATE pelanggan SET id_pengajak = %s WHERE id_pelanggan = %s",
                       (cari_pengajak(c, f["kode_referral"]), id))
@@ -331,8 +337,8 @@ async def layanan_simpan(request: Request):
 
     def fn(c):
         if f.get("id_layanan"):
-            c.execute("""UPDATE layanan SET nama_layanan = %s, deskripsi = %s, harga_acuan = %s,
-                         durasi_estimasi = %s WHERE id_layanan = %s""", (*v, f["id_layanan"]))
+            ubah(c, """UPDATE layanan SET nama_layanan = %s, deskripsi = %s, harga_acuan = %s,
+                    durasi_estimasi = %s WHERE id_layanan = %s""", (*v, f["id_layanan"]), "Layanan")
             return None, "Layanan diperbarui."
         c.execute("""INSERT INTO layanan (nama_layanan, deskripsi, harga_acuan, durasi_estimasi)
                      VALUES (%s, %s, %s, %s)""", v)
@@ -416,7 +422,7 @@ async def booking_status(request: Request, id: int):
     f = await request.form()
 
     def fn(c):
-        c.execute("UPDATE booking SET status = %s WHERE id_booking = %s", (f["status"], id))
+        ubah(c, "UPDATE booking SET status = %s WHERE id_booking = %s", (f["status"], id), f"Booking #{id}")
         if f["status"] == "Selesai":
             no = c.execute("SELECT invoice_booking(%s) AS n", (id,)).fetchone()["n"]
             return f"/invoice/{no}", f"Booking #{id} selesai. Invoice {no} dibuat otomatis."
@@ -501,7 +507,7 @@ async def invoice_voucher(request: Request, no: str):
     f = await request.form()
 
     def fn(c):
-        c.execute("UPDATE invoice SET kode_voucher = %s WHERE no_invoice = %s", (f["kode_voucher"], no))
+        ubah(c, "UPDATE invoice SET kode_voucher = %s WHERE no_invoice = %s", (f["kode_voucher"], no), f"Invoice {no}")
         return None, f"Voucher {f['kode_voucher']} diterapkan."
     return aksi(f"/invoice/{no}", fn)
 
@@ -509,7 +515,7 @@ async def invoice_voucher(request: Request, no: str):
 @app.post("/invoice/{no}/batal")
 def invoice_batal(no: str):
     def fn(c):
-        c.execute("UPDATE invoice SET status = 'Dibatalkan' WHERE no_invoice = %s", (no,))
+        ubah(c, "UPDATE invoice SET status = 'Dibatalkan' WHERE no_invoice = %s", (no,), f"Invoice {no}")
         return None, f"Invoice {no} dibatalkan."
     return aksi(f"/invoice/{no}", fn)
 
@@ -519,7 +525,7 @@ async def pembayaran_batal(request: Request, id: int):
     f = await request.form()
 
     def fn(c):
-        c.execute("UPDATE pembayaran SET status = 'Dibatalkan' WHERE id_pembayaran = %s", (id,))
+        ubah(c, "UPDATE pembayaran SET status = 'Dibatalkan' WHERE id_pembayaran = %s", (id,), "Pembayaran")
         return None, "Pembayaran dibatalkan. Catat ulang pembayaran yang benar."
     return aksi(f"/invoice/{f['no_invoice']}", fn)
 

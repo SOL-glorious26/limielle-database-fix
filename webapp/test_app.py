@@ -200,6 +200,10 @@ _, ok, err = post("/cek/batal", {"no_telepon": "081234560001", "id_booking": idb
 cek("tolak batal booking milik orang lain", err and "tidak ditemukan" in err, ok)
 _, ok, err = post("/cek/batal", {"no_telepon": "081234560099", "id_booking": idb3})
 cek("pelanggan membatalkan booking sendiri", ok, err)
+_, ok, err = post("/booking/999999/status", {"status": "Terkonfirmasi"})
+cek("tolak ubah status booking yang tidak ada", not ok and err and "tidak ditemukan" in err, ok)
+_, ok, err = post("/pembayaran/999999/batal", {"no_invoice": "INV-TIDAK-ADA"})
+cek("tolak batal pembayaran yang tidak ada", not ok and err and "tidak ditemukan" in err, ok)
 
 # semua halaman tampil
 for url in ["/", "/pesan", "/cek", "/admin", "/pelanggan", "/pelanggan/1", "/pelanggan/2", "/layanan", "/jadwal", f"/jadwal?tanggal={besok}",

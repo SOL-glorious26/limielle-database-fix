@@ -21,7 +21,7 @@ Basis data PostgreSQL untuk **Limielle**, usaha jasa nail art milik Ci Dessy. Ba
 | 5. View | 11 view: slot kosong, jadwal booking, ringkasan invoice, laporan, cek integritas | ✅ Selesai |
 | 6. Data dummy | 9 pelanggan, 11 booking, 8 invoice, 10 pembayaran (`04_data_dummy.sql`) | ✅ Selesai |
 | 7. Pengujian | 46 uji business rule, semua PASS (`05_uji.sql`) | ✅ Selesai |
-| 8. Web app | Prototipe situs booking dan halaman admin (FastAPI), 68 uji otomatis PASS | ✅ Selesai |
+| 8. Web app | Prototipe situs booking dan halaman admin (FastAPI), 70 uji otomatis PASS | ✅ Selesai |
 
 ## Struktur Repository
 
