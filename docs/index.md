@@ -63,7 +63,7 @@ Kondisi tersebut membuat jadwal berpotensi bentrok, pembayaran tidak dapat dilac
 
 Data dikumpulkan lewat wawancara langsung dengan Ci Dessy sebagai pemilik sekaligus pelaksana layanan. Catatan ditulis secara real-time saat percakapan, lalu dirapikan menjadi dokumen *Hasil Wawancara dan Business Rule*. Bagian yang belum jelas ditandai *Perlu Konfirmasi* dan ditanyakan ulang pada wawancara lanjutan, sehingga seluruh business rule akhirnya berstatus *Terkonfirmasi*.
 
-**Waktu wawancara:** wawancara awal dilakukan pada 1 Oktober 2026, dan wawancara lanjutan untuk mengonfirmasi bagian yang belum jelas dilakukan sekitar 12 November 2026. Keduanya dilakukan langsung dengan Ci Dessy sebagai narasumber.
+**Waktu dan tempat wawancara:** wawancara awal dilakukan pada 1 Oktober 2026, dan wawancara lanjutan untuk mengonfirmasi bagian yang belum jelas dilakukan sekitar 12 November 2026. Keduanya dilakukan langsung dengan Ci Dessy di kediamannya, yang sekaligus menjadi tempat usaha Limielle Nail Art. Grace, yang mengenal Ci Dessy secara dekat, menjadi penghubung kelompok dengan narasumber.
 
 **Alur proses saat ini (as-is).** Pelanggan mengenal Limielle dari iklan atau karena sudah kenal dengan Ci Dessy, lalu membuat janji lewat WhatsApp untuk menentukan waktu. Pelanggan menyampaikan desain yang diinginkan, Ci Dessy menilai apakah bisa dikerjakan, lalu harga dinegosiasikan. Lokasi dibagikan lewat WhatsApp, pelanggan datang pada waktu yang disepakati, dan nail art dikerjakan. Setelah itu pelanggan mendapat kartu royalti, serta kode referral bila mengajak orang lain. Nota tidak dibuat karena belum ada sistem.
 
@@ -717,8 +717,8 @@ Kesimpulan: **berhasil sesuai ekspektasi**. Invoice menjadi Lunas otomatis, kunj
 
 | Anggota | Tanggung Jawab |
 |---|---|
-| Salomo Putra Glorious Hokoyoku (Team Lead) | Memimpin dan membagi tugas tim; menyusun business rule; ERD bagian 2 (booking dan time slot) dan 5 (stok dan pengguna); menulis skrip SQL (`01_skema.sql` sampai `05_uji.sql`: tabel, trigger, function, data dummy, dan pengujian); membuat prototipe web; menyusun dan merapikan laporan akhir sesuai template |
-| Nabila Puspa Annastasya (Fullstack Developer) | ERD bagian 1 (pelanggan dan layanan) dan 3 (invoice dan pembayaran); menulis kode view awal untuk laporan dan slot kosong (dasar `03_view.sql`) |
-| Grace (Fullstack Developer) | ERD bagian 4 (voucher, referral, royalty card) dan 6 (integritas data); menyusun draft awal laporan, termasuk uraian implementasi trigger dan skenario pengujian |
+| Salomo Putra Glorious Hokoyoku (Team Lead) | Memimpin dan membagi tugas tim; menyusun business rule; ERD bagian 2 (booking dan time slot) dan 5 (stok dan pengguna); menulis skrip SQL `01_skema.sql` (tabel dan constraint) dan `02_fungsi_trigger.sql` (trigger dan function), serta menyesuaikan dan melengkapi `03_view.sql`; membuat prototipe web; menyusun dan merapikan laporan akhir sesuai template |
+| Nabila Puspa Annastasya (Fullstack Developer) | ERD bagian 1 (pelanggan dan layanan) dan 3 (invoice dan pembayaran); menulis sebagian kode `03_view.sql` (view untuk laporan dan slot kosong) |
+| Grace (Fullstack Developer) | ERD bagian 4 (voucher, referral, royalty card) dan 6 (integritas data); menulis `04_data_dummy.sql` (data contoh) dan `05_uji.sql` (pengujian business rule); menjadi komunikator kelompok dengan Ci Dessy karena mengenalnya secara dekat; menyusun draft awal laporan, termasuk uraian implementasi trigger dan skenario pengujian |
 
 Pekerjaan yang dikerjakan bersama: penyusunan presentasi (PPT) dan pemeriksaan laporan.
