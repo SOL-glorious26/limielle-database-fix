@@ -540,7 +540,7 @@ Pengujian dilakukan dengan `05_uji.sql`. Setiap uji berjalan di dalam blok `DO` 
 
 ![Hasil akhir 05_uji.sql: 46 dari 46 uji PASS](img/uji-00-total.png)
 
-*Tangkapan hasil aktual menjalankan `05_uji.sql` lewat `psql` pada PostgreSQL 18 (kolom pesan dipotong agar terbaca; pesan lengkap ada di tabel ringkasan di bawah).*
+*Tangkapan hasil aktual menjalankan `05_uji.sql` di Query Tool pgAdmin 4 pada database `limielle` (PostgreSQL 18). Pesan yang terpotong di layar tercantum lengkap pada tabel ringkasan di bawah.*
 
 #### Ringkasan seluruh uji
 
@@ -595,7 +595,7 @@ Pengujian dilakukan dengan `05_uji.sql`. Setiap uji berjalan di dalam blok `DO` 
 
 #### Skenario uji rinci
 
-Lima skenario penolakan dan satu skenario berhasil berikut dijalankan langsung lewat `psql` (perintah yang sama dapat dijalankan di Query Tool pgAdmin) setelah `SET search_path TO limielle;`. Tangkapan di bawah setiap skenario adalah keluaran aktualnya. Kode `BR-...` mengacu pada [bagian 3.1](#31-business-rule).
+Lima skenario penolakan dan satu skenario berhasil berikut dijalankan langsung di Query Tool pgAdmin 4 pada database `limielle`, diawali `SET search_path TO limielle;`. Tangkapan di bawah setiap skenario adalah hasil aktualnya di pgAdmin. Kode `BR-...` mengacu pada [bagian 3.1](#31-business-rule).
 
 **Skenario 1 (negatif): pembayaran melebihi tagihan, BR-BYR-04.** Invoice milik Dinda (tagihan Rp150.000, sudah dibayar Rp50.000) dibayar Rp999.999.999.
 
@@ -655,14 +655,22 @@ Hasil aktual: ditolak dengan pesan `duplicate key value violates unique constrai
 **Skenario 6 (positif): pelunasan memicu kunjungan dan kode referral, BR-BYR-04, BR-LOY-02, BR-REF-01.** Dinda membayar sisa tagihan Rp100.000. Skenario dibungkus `BEGIN ... ROLLBACK` agar data dummy tidak berubah.
 
 ```sql
+-- sebelum pembayaran
+SELECT i.no_invoice, i.status, p.nama, p.kode_referral, rc.jumlah_kunjungan
+FROM invoice i JOIN pelanggan p USING (id_pelanggan)
+JOIN royalty_card rc USING (id_pelanggan)
+WHERE i.id_booking = 8;
+
+-- pelunasan, lalu query yang sama dijalankan ulang
 BEGIN;
-SELECT status FROM invoice WHERE id_booking = 8;                 -- sebelum
 INSERT INTO pembayaran (no_invoice, jumlah_bayar, metode_pembayaran)
 VALUES (invoice_booking(8), 100000, 'QRIS');
-SELECT status FROM invoice WHERE id_booking = 8;                 -- sesudah
-SELECT p.nama, p.kode_referral, rc.jumlah_kunjungan
-FROM pelanggan p JOIN royalty_card rc USING (id_pelanggan) WHERE p.id_pelanggan = 4;
-ROLLBACK;
+SELECT i.no_invoice, i.status, p.nama, p.kode_referral, rc.jumlah_kunjungan
+FROM invoice i JOIN pelanggan p USING (id_pelanggan)
+JOIN royalty_card rc USING (id_pelanggan)
+WHERE i.id_booking = 8;
+
+ROLLBACK;  -- data dummy dikembalikan
 ```
 
 | Kondisi | Status invoice | kode_referral Dinda | jumlah_kunjungan |
@@ -672,7 +680,9 @@ ROLLBACK;
 
 Kesimpulan: **berhasil sesuai ekspektasi**. Invoice menjadi Lunas otomatis, kunjungan bertambah satu, dan kode referral pertama diterbitkan.
 
-![Hasil skenario 6](img/uji-06-pelunasan.png)
+![Hasil skenario 6 sebelum pembayaran](img/uji-06a-sebelum.png)
+
+![Hasil skenario 6 sesudah pembayaran](img/uji-06b-sesudah.png)
 
 ---
 
