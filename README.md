@@ -10,6 +10,10 @@ Basis data PostgreSQL untuk **Limielle**, usaha jasa nail art milik Ci Dessy. Ba
 | Nabila Puspa Annastasya | 622024008 | Fullstack Developer |
 | Grace | 622024010 | Fullstack Developer |
 
+## Laporan
+
+Laporan akhir project (mengikuti template laporan mata kuliah) ada di [`docs/index.md`](docs/index.md). Dokumentasi prototipe web ada di [`docs/aplikasi.md`](docs/aplikasi.md).
+
 ## Progress
 
 | Tahap | Isi | Status |
@@ -26,6 +30,10 @@ Basis data PostgreSQL untuk **Limielle**, usaha jasa nail art milik Ci Dessy. Ba
 ## Struktur Repository
 
 ```
+├── docs/
+│   ├── index.md                 laporan akhir (sesuai template)
+│   ├── aplikasi.md              dokumentasi prototipe web
+│   └── img/                     ERD, dokumentasi, dan tangkapan hasil uji
 ├── database/
 │   ├── 01_skema.sql             13 tabel, PK, FK, constraint
 │   ├── 02_fungsi_trigger.sql    18 trigger + 5 function pendukung
