@@ -797,144 +797,260 @@ hasil atau pesan validasi.
 
 ## 5. Pengujian Sistem
 
+
+## 5. Pengujian Sistem
+
 ### 5.1 Tujuan Pengujian
 
-Pengujian dilakukan untuk
-mengetahui apakah database
-dan aplikasi dapat menjalankan
-proses sesuai dengan aturan
-bisnis yang telah ditentukan.
+Pengujian sistem dilakukan untuk memastikan
+bahwa implementasi database Limielle Nail Art
+telah sesuai dengan kebutuhan dan aturan bisnis
+yang diperoleh melalui wawancara.
 
-Pengujian mencakup proses
-booking, pembayaran, voucher,
-referral, dan konsistensi data.
+Pengujian berfokus pada integritas data,
+validasi transaksi, pengelolaan jadwal,
+penggunaan voucher, serta otomatisasi
+proses melalui function dan trigger.
 
-### 5.2 Pengujian Database
+Pengujian dilakukan menggunakan skrip SQL
+yang terdapat pada file `database/05_uji.sql`.
 
-Berdasarkan rekap hasil
-pengujian pada presentasi akhir,
-kelompok kami melaksanakan
-46 pengujian SQL.
+### 5.2 Metode Pengujian
 
-Seluruh 46 pengujian tersebut
-dilaporkan memperoleh
-status PASS.
+Metode yang digunakan adalah pengujian
+fungsional terhadap aturan bisnis database.
 
-Pengujian digunakan untuk
-memeriksa kesesuaian
-implementasi dengan
-business rule yang berlaku.
+Setiap skenario memiliki kondisi yang
+diharapkan, baik berupa operasi yang harus
+berhasil maupun operasi yang harus ditolak.
 
-### 5.3 Pengujian Pemesanan
+Pengujian dilakukan menggunakan blok
+PL/pgSQL `DO` dan mekanisme penanganan
+exception untuk memeriksa hasilnya.
 
-Pengujian pemesanan bertujuan
-memastikan jadwal yang sudah
-terisi tidak dapat digunakan
-kembali secara bertabrakan.
+Skrip mencatat hasil ke tabel sementara
+`hasil_uji`, dengan status PASS atau FAIL.
 
-Sistem menggunakan
-time slot untuk menentukan
-jadwal tersedia dan
-jadwal yang telah digunakan.
+Perubahan data selama masing-masing skenario
+dibatalkan melalui mekanisme exception,
+sehingga data dummy utama tidak berubah
+akibat pengujian.
 
-Hasil yang ditunjukkan
-dalam presentasi adalah
-sistem dapat menolak
-pemesanan pada jadwal
-yang tidak tersedia.
+### 5.3 Skenario Pengujian Database
 
-### 5.4 Pengujian Pembayaran
+Dalam file pengujian terdapat 46 skenario
+yang dibagi menjadi enam kelompok.
 
-Pengujian pembayaran dilakukan
-untuk memastikan invoice
-dapat menerima pembayaran
-secara bertahap.
+| No. | Kelompok Pengujian | Jumlah |
+|---|---|---:|
+| 1 | Data Dummy | 4 |
+| 2 | Pelanggan dan Referral | 9 |
+| 3 | Booking dan Time Slot | 12 |
+| 4 | Invoice dan Pembayaran | 10 |
+| 5 | Voucher dan Royalty Card | 9 |
+| 6 | Stok Barang | 2 |
+| | **Total** | **46** |
 
-Sebagai contoh, invoice
-dengan total tagihan Rp70.000
-dapat dibayar melalui
-dua pembayaran sah:
+Berikut beberapa contoh skenario
+pengujian yang terdapat dalam skrip.
 
-- Pembayaran pertama: Rp30.000
-- Pembayaran kedua: Rp40.000
+| Kode | Skenario | Hasil yang Diharapkan |
+|---|---|---|
+| LOY-01 | Pelanggan baru didaftarkan | Royalty Card otomatis dibuat |
+| REF-01 | Pelanggan baru langsung memiliki kode referral | Operasi ditolak |
+| REF-05 | Pelanggan mengajak dirinya sendiri | Operasi ditolak |
+| PEL-04 | Nomor telepon digunakan dua pelanggan | Operasi ditolak |
+| BOK-05 | Pelanggan memesan jadwal yang sudah terisi | Operasi ditolak |
+| BOK-04 | Booking melebihi jam operasional | Operasi ditolak |
+| BOK-06 | Booking dibuat untuk jadwal yang telah lewat | Operasi ditolak |
+| KNF-04 | Booking dibatalkan | Slot kembali tersedia |
+| INV-02 | Booking selesai | Invoice otomatis dibuat |
+| BYR-04 | Pembayaran melebihi total tagihan | Operasi ditolak |
+| BYR-04 | Pembayaran memenuhi total tagihan | Invoice menjadi Lunas |
+| VOU-03 | Voucher 10% digunakan | Tagihan berkurang 10% |
+| VOU-05 | Voucher yang sudah digunakan dipakai kembali | Operasi ditolak |
+| REF-02 | Referral memenuhi ketentuan | Pengajak memperoleh voucher |
+| LOY-05 | Kunjungan mencapai ke-2, ke-6, dan ke-10 | Voucher diberikan sesuai aturan |
+| STK-02 | Pengurangan stok melebihi persediaan | Operasi ditolak |
+| STK-03 | Terjadi mutasi stok | Jumlah stok diperbarui |
 
-Setelah kedua pembayaran
-diterima, total pembayaran
-menjadi Rp70.000 sehingga
-status invoice menjadi Lunas.
+### 5.4 Contoh Implementasi Pengujian
 
-Sistem juga diuji untuk
-menolak pembayaran yang
-melebihi jumlah tagihan.
+#### 5.4.1 Pengujian Booking Melebihi Jam Operasional
 
-### 5.5 Pengujian Voucher dan Referral
+Pengujian ini dilakukan untuk memastikan
+bahwa pelanggan tidak dapat memesan layanan
+yang melebihi jam operasional studio.
 
-Pengujian voucher dan referral
-dilakukan untuk memastikan
-program loyalitas berjalan
-sesuai aturan bisnis.
+Berikut contoh kode dari file pengujian:
 
-Pengujian mencakup
-penambahan jumlah kunjungan,
-pemberian voucher Royalty Card,
-pembuatan kode referral,
-dan pemberian voucher referral.
+```sql
+DO $$
+DECLARE b INTEGER;
+BEGIN
+    INSERT INTO booking
+        (id_pelanggan, id_pengguna)
+    VALUES (5, 1)
+    RETURNING id_booking INTO b;
 
-Proses tersebut bertujuan
-mengurangi perhitungan manual
-serta menjaga konsistensi
-pemberian hadiah pelanggan.
+    INSERT INTO detail_booking
+    VALUES (b, 1, 70000);
+
+    PERFORM pesan_slot(
+        b, current_date + 6, '20:30'
+    );
+
+    RAISE EXCEPTION 'UJI_OK';
+EXCEPTION WHEN OTHERS THEN
+    PERFORM pg_temp.catat(
+        'BOK-04',
+        'Booking tidak boleh melewati jam tutup studio',
+        SQLERRM,
+        'melewati jam buka'
+    );
+END $$;
+```
+
+**Penjelasan:**
+
+Pengujian mencoba membuat pemesanan
+layanan berdurasi 90 menit yang dimulai
+pada pukul 20.30.
+
+Sistem seharusnya menolak pemesanan
+karena durasi layanan akan melewati
+jam operasional studio.
+
+Pengujian dinyatakan PASS apabila
+database menghasilkan pesan penolakan
+yang sesuai dengan aturan bisnis.
+
+#### 5.4.2 Pengujian Pembayaran Melebihi Tagihan
+
+Pengujian ini bertujuan memastikan
+jumlah pembayaran tidak boleh
+melebihi total tagihan invoice.
+
+```sql
+DO $$ BEGIN
+    INSERT INTO pembayaran
+        (no_invoice, jumlah_bayar,
+         metode_pembayaran)
+    VALUES (
+        invoice_booking(8),
+        150000,
+        'Tunai'
+    );
+
+    RAISE EXCEPTION 'UJI_OK';
+EXCEPTION WHEN OTHERS THEN
+    PERFORM pg_temp.catat(
+        'BYR-04',
+        'Total pembayaran tidak boleh melebihi tagihan',
+        SQLERRM,
+        'melebihi tagihan'
+    );
+END $$;
+```
+
+**Penjelasan:**
+
+Pengujian mencoba memasukkan pembayaran
+sebesar Rp150.000 pada invoice yang
+memiliki sisa tagihan Rp100.000.
+
+Sistem seharusnya menolak transaksi
+karena jumlah pembayaran melebihi
+sisa tagihan.
+
+Pengujian dinyatakan PASS apabila
+database menolak transaksi dengan
+pesan kesalahan yang sesuai.
+
+#### 5.4.3 Pengujian Voucher Diskon 10%
+
+Pengujian berikut bertujuan memeriksa
+perhitungan potongan harga voucher.
+
+Pada skenario pengujian, pelanggan
+memiliki transaksi sebesar Rp100.000.
+
+Ketika voucher diskon 10% digunakan,
+sistem seharusnya menghasilkan:
+
+- Subtotal: Rp100.000
+- Potongan voucher: Rp10.000
+- Total tagihan: Rp90.000
+
+Selain itu, status voucher harus
+berubah menjadi Terpakai.
+
+Pengujian memastikan bahwa perhitungan
+diskon dan perubahan status voucher
+berjalan sesuai aturan bisnis.
+
+### 5.5 Hasil Pengujian Database
+
+Berdasarkan rekap pengujian yang
+dilaporkan dalam presentasi akhir
+kelompok, seluruh 46 skenario
+pengujian SQL memperoleh hasil PASS.
+
+Pengujian tersebut mencakup
+validasi data, proses booking,
+pencatatan pembayaran, penggunaan
+voucher, program referral,
+serta pengelolaan stok.
+
+Hasil tersebut menunjukkan bahwa
+skenario pengujian database yang
+telah disiapkan dapat memenuhi
+kondisi yang diharapkan pada saat
+pengujian kelompok dilakukan.
+
+Hasil pengujian dapat ditampilkan
+dengan menjalankan file `05_uji.sql`
+dan melihat tabel ringkasan
+PASS/FAIL yang dihasilkan.
 
 ### 5.6 Pengujian Aplikasi Web
 
-Pengujian aplikasi web
-dilakukan melalui situs
-pelanggan dan halaman admin.
+Selain database, kelompok juga
+melakukan demonstrasi aplikasi web
+yang terintegrasi dengan PostgreSQL.
 
-Pada situs pelanggan,
-pengujian berfokus pada
-pemilihan layanan,
-booking, dan pengecekan
-informasi pelanggan.
+Demonstrasi meliputi:
 
-Pada halaman admin,
-pengujian mencakup
-pengelolaan jadwal,
-invoice, pembayaran,
-dan informasi operasional.
+1. Situs pelanggan untuk pemesanan layanan.
+2. Pengelolaan invoice dan pembayaran.
+3. Penggunaan voucher dan program referral.
+4. Pengaturan jadwal dan status booking.
+5. Pengelolaan data serta laporan.
 
-Dalam presentasi akhir,
-demo dibagi menjadi
-lima kelompok pengujian:
+Pengujian aplikasi digunakan untuk
+memastikan bahwa interaksi pengguna
+dapat diteruskan ke database
+dan menghasilkan respons yang sesuai.
 
-1. Situs pelanggan
-2. Invoice dan pembayaran
-3. Referral dan voucher
-4. Jadwal dan status
-5. Data dan laporan
+### 5.7 Kesimpulan Pengujian
 
-### 5.7 Hasil Pengujian
+Berdasarkan rekap pengujian akhir,
+database Limielle Nail Art dilaporkan
+berhasil melewati 46 skenario
+pengujian SQL dengan status PASS.
 
-Berdasarkan hasil yang
-dilaporkan dalam presentasi,
-database telah berhasil
-diimplementasikan dan
-melewati 46 pengujian SQL
-dengan status PASS.
+Pengujian meliputi proses bisnis utama,
+seperti pemesanan layanan, pembayaran,
+voucher, referral, dan stok barang.
 
-Sistem juga telah
-diintegrasikan dengan
-prototipe aplikasi web
-untuk memperlihatkan
-penerapan aturan bisnis
-secara langsung.
+Dengan demikian, hasil pengujian
+memberikan dasar bahwa prototipe
+database telah memenuhi skenario
+aturan bisnis yang diperiksa.
 
-Hasil pengujian menunjukkan
-bahwa fungsi utama sistem
-telah dikembangkan untuk
-mendukung pengelolaan
-jadwal, transaksi,
-dan loyalitas pelanggan.
+Namun, pengujian lanjutan tetap
+diperlukan sebelum sistem digunakan
+dalam kegiatan operasional nyata.
 
 ---
 
