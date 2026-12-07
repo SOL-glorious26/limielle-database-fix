@@ -344,6 +344,13 @@ terdiri dari 13 tabel utama.
 
 ### 3.3 Perancangan Relasi Antarentitas
 
+
+![ERD Database Limielle Nail Art](erd-limielle.png)
+
+*Gambar 3.1. Entity Relationship Diagram (ERD)
+Database Limielle Nail Art menggunakan notasi Crow's Foot.*
+
+
 Perancangan database menggunakan
 Entity Relationship Diagram (ERD)
 untuk menggambarkan hubungan
