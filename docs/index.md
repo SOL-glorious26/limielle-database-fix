@@ -504,6 +504,16 @@ melalui halaman admin.
 
 ### 4.2 Implementasi Tabel
 
+#### Contoh Implementasi Tabel Pelanggan
+
+Salah satu tabel yang diimplementasikan dalam database Limielle Nail Art adalah tabel `pelanggan`. Tabel ini digunakan untuk menyimpan informasi pelanggan, seperti identitas, nomor telepon, dan kode referral.
+
+Pada tabel tersebut, `id_pelanggan` digunakan sebagai Primary Key untuk membedakan setiap pelanggan. Kolom `no_telepon` memiliki constraint `UNIQUE` agar nomor telepon tidak dapat digunakan oleh lebih dari satu pelanggan.
+
+Selain itu, terdapat kolom `id_pengajak` sebagai Foreign Key yang menghubungkan pelanggan dengan pelanggan lain dalam program referral. Database juga menerapkan constraint `CHECK` untuk mencegah pelanggan menggunakan dirinya sendiri sebagai pengajak.
+
+Penerapan Primary Key, Foreign Key, dan constraint tersebut bertujuan menjaga integritas serta konsistensi data pelanggan.
+
 Database diimplementasikan
 menggunakan 13 tabel yang
 sudah dirancang berdasarkan ERD.
@@ -519,6 +529,177 @@ data secara terstruktur
 dan menjaga integritas informasi.
 
 ### 4.3 Implementasi Trigger dan Function
+
+
+#### 4.3.1 Pembuatan Royalty Card Otomatis
+
+Pada sistem Limielle Nail Art, setiap pelanggan
+baru akan mendapatkan Royalty Card secara otomatis
+ketika datanya dimasukkan ke database.
+
+Proses ini menggunakan function
+`fn_pelanggan_buat_kartu()` dan trigger
+`trg_pelanggan_buat_kartu`.
+
+Berikut merupakan kode SQL yang digunakan:
+
+```sql
+CREATE FUNCTION fn_pelanggan_buat_kartu()
+RETURNS trigger AS $$
+BEGIN
+    INSERT INTO royalty_card (id_pelanggan)
+    VALUES (NEW.id_pelanggan);
+    RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_pelanggan_buat_kartu
+AFTER INSERT ON pelanggan
+FOR EACH ROW
+EXECUTE FUNCTION fn_pelanggan_buat_kartu();
+```
+
+**Penjelasan:**
+
+Function tersebut digunakan untuk menambahkan
+data Royalty Card berdasarkan ID pelanggan baru.
+
+Trigger `AFTER INSERT` akan menjalankan function
+secara otomatis setelah data pelanggan berhasil
+ditambahkan ke tabel `pelanggan`.
+
+Dengan demikian, pembuatan Royalty Card tidak
+perlu dilakukan secara manual.
+
+#### 4.3.2 Pengaturan Jadwal Menggunakan Time Slot
+
+Sistem Limielle Nail Art menerapkan pengaturan
+jadwal menggunakan interval waktu 30 menit.
+
+Pengaturan tersebut dilakukan melalui function
+`buat_time_slot()` yang menghasilkan slot
+berdasarkan tanggal dan jam operasional studio.
+
+Bagian utama kode yang digunakan adalah:
+
+```sql
+v_tutup := CASE
+    WHEN extract(isodow FROM v_tgl) >= 6
+    THEN TIME '21:00'
+    ELSE TIME '20:00'
+END;
+
+v_jam := TIME '10:00';
+
+WHILE v_jam < v_tutup LOOP
+    INSERT INTO time_slot
+        (tanggal, jam_mulai, jam_selesai)
+    VALUES (
+        v_tgl,
+        v_jam,
+        v_jam + interval '30 minutes'
+    )
+    ON CONFLICT (tanggal, jam_mulai)
+    DO NOTHING;
+
+    IF FOUND THEN
+        v_n := v_n + 1;
+    END IF;
+
+    v_jam := v_jam + interval '30 minutes';
+END LOOP;
+```
+
+**Penjelasan:**
+
+Kode tersebut merupakan bagian dari function
+`buat_time_slot()` yang digunakan untuk membuat
+jadwal layanan secara otomatis.
+
+Jam operasional yang diterapkan dalam kode adalah:
+
+- Senin–Jumat: 10.00–20.00
+- Sabtu–Minggu: 10.00–21.00
+
+Setiap slot memiliki durasi 30 menit.
+
+Perintah `ON CONFLICT DO NOTHING` digunakan
+untuk menghindari pembuatan slot dengan
+tanggal dan jam mulai yang sama.
+
+Selain itu, terdapat function `pesan_slot()`
+dan trigger `trg_slot_tidak_direbut` untuk
+memastikan jadwal yang sudah ditempati
+tidak diambil oleh booking lain.
+
+#### 4.3.3 Pembayaran dan Status Invoice Otomatis
+
+Dalam sistem Limielle Nail Art, pembayaran
+pelanggan dapat dilakukan secara bertahap.
+
+Untuk mengatur proses tersebut, digunakan
+function `fn_pembayaran_lunas()` dan trigger
+`trg_pembayaran_lunas`.
+
+Berikut kode SQL yang diterapkan:
+
+```sql
+CREATE FUNCTION fn_pembayaran_lunas()
+RETURNS trigger AS $$
+DECLARE
+    v_total NUMERIC(12,2);
+    v_sudah NUMERIC(12,2);
+BEGIN
+    SELECT total_tagihan INTO v_total
+    FROM invoice
+    WHERE no_invoice = NEW.no_invoice;
+
+    SELECT COALESCE(SUM(jumlah_bayar), 0)
+    INTO v_sudah
+    FROM pembayaran
+    WHERE no_invoice = NEW.no_invoice
+      AND status = 'Diterima';
+
+    IF v_sudah = v_total AND v_total > 0 THEN
+        UPDATE invoice
+        SET status = 'Lunas'
+        WHERE no_invoice = NEW.no_invoice;
+    END IF;
+
+    RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_pembayaran_lunas
+AFTER INSERT ON pembayaran
+FOR EACH ROW
+EXECUTE FUNCTION fn_pembayaran_lunas();
+```
+
+**Penjelasan:**
+
+Function `fn_pembayaran_lunas()` menghitung
+jumlah pembayaran berstatus Diterima untuk
+suatu invoice.
+
+Jumlah tersebut dibandingkan dengan
+total tagihan yang tercatat.
+
+Apabila total pembayaran sudah sama dengan
+total tagihan dan nilainya lebih dari nol,
+status invoice diperbarui menjadi Lunas.
+
+Trigger `trg_pembayaran_lunas` menjalankan
+function tersebut setelah data pembayaran
+baru dimasukkan.
+
+Selain itu, sistem menggunakan function
+`fn_pembayaran_cek()` untuk menolak pembayaran
+yang menyebabkan jumlah pembayaran diterima
+melebihi total tagihan.
+
+Dengan penerapan trigger dan function ini,
+pencatatan pembayaran dapat dilakukan secara
+bertahap serta menjaga konsistensi status
+invoice.
 
 Untuk menerapkan aturan bisnis,
 kelompok kami mengembangkan
